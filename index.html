@@ -1,6 +1,150 @@
 <!DOCTYPE html>
 <html>
 <head>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kashish Arts Museum</title>
+<style>
+body{margin:0;overflow:hidden;background:#f5f2ec;font-family:Georgia,serif;touch-action:none}
+#title{position:fixed;top:16px;left:0;right:0;text-align:center;color:#222;letter-spacing:5px;font-size:18px;z-index:5;pointer-events:none}
+#title small{display:block;letter-spacing:2px;font-size:10px;color:#999;margin-top:4px}
+#joy{position:fixed;left:24px;bottom:24px;width:120px;height:120px;border:2px solid rgba(0,0,0,.25);border-radius:50%;background:rgba(255,255,255,.5);z-index:10}
+#stick{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#222}
+#musicBtn{position:fixed;right:18px;bottom:28px;z-index:11;background:#222;color:#fff;border:none;border-radius:30px;padding:14px 18px;font-size:15px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+<div id="title">KASHISH ARTS MUSEUM<small>drag to look • joystick to walk</small></div>
+<div id="joy"><div id="stick"></div></div>
+<button id="musicBtn">♪ Music</button>
+<script>
+// YOUR REAL PICS - same names from your GitHub
+const MY_PICS=[
+"PNG%20image.png","PNG%20image%202.png","PNG%20image%203.png","PNG%20image%204.png","PNG%20image%205.png",
+"PNG%20image%206.png","PNG%20image%207.png","PNG%20image%208.png","PNG%20image%209.png","PNG%20image%2010.png"
+];
+
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xf5f2ec);scene.fog=new THREE.Fog(0xf5f2ec,18,34);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,.6));
+function mat(c){return new THREE.MeshStandardMaterial({color:c,roughness:.85});}
+function box(w,h,d,c,x,y,z,parent){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;}
+
+box(14,.1,26,0xe9e2d6,0,0,0);box(3.2,.12,24,0xffffff,0,.02,0);box(14,.1,26,0xffffff,0,5.6,0);
+box(.2,5.6,26,0xfbfaf7,-7,2.8,0);box(.2,5.6,26,0xfbfaf7,7,2.8,0);
+box(14,5.6,.2,0xfbfaf7,0,2.8,-13);box(14,5.6,.2,0xfbfaf7,0,2.8,13);
+for(let z=-10;z<=10;z+=5)box(6,.06,.25,0xffe9bb,0,5.52,z);
+
+const loader=new THREE.TextureLoader();
+function painting(x,z,ry,i){
+ let grp=new THREE.Group();grp.position.set(x,2.7,z);grp.rotation.y=ry;scene.add(grp);
+ box(1.65,2.1,.09,0x1a1a1a,0,0,0,grp);
+ let tex=loader.load(MY_PICS[i%MY_PICS.length]);
+ let pic=new THREE.Mesh(new THREE.PlaneGeometry(1.45,1.9),new THREE.MeshBasicMaterial({map:tex}));pic.position.z=.06;grp.add(pic);
+ box(.65,.16,.04,0xffffff,0,-1.32,.06,grp);
+ box(.9,.07,.07,0x111111,0,1.35,.35,grp);
+ [-.3,0,.3].forEach(dx=>{let s=new THREE.Mesh(new THREE.CylinderGeometry(.06,.09,.18,12),mat(0x111111));s.position.set(dx,1.28,.42);s.rotation.x=.7;grp.add(s);});
+ let cone=new THREE.Mesh(new THREE.ConeGeometry(1.05,1.9,32,1,true),new THREE.MeshBasicMaterial({color:0xffedb5,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));
+ cone.position.set(0,.45,.55);cone.rotation.x=.35;grp.add(cone);
+ let dir=new THREE.Vector3(Math.sin(ry),0,Math.cos(ry));
+ let spot=new THREE.SpotLight(0xffe9bb,1.1,8,.65,.6);
+ spot.position.set(x+dir.x*1.2,4.35,z+dir.z*1.2);spot.target.position.set(x,2.6,z);
+ scene.add(spot);scene.add(spot.target);
+}
+let i=0;
+[-9,-3,3,9].forEach(z=>{painting(-6.85,z,Math.PI/2,i++);painting(6.85,z,-Math.PI/2,i++);});
+painting(-3,-12.85,0,i++);painting(3,-12.85,0,i++);
+
+function tableLamp(x,z){
+ box(2.2,.12,.9,0xffffff,x,.78,z);box(2,.72,.72,0xf1ede4,x,.38,z);
+ let stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.55,10),mat(0x222222));stem.position.set(x-.65,1.12,z);scene.add(stem);
+ let shade=new THREE.Mesh(new THREE.ConeGeometry(.28,.34,24,1,true),new THREE.MeshStandardMaterial({color:0xfff3d6,emissive:0xffc978,emissiveIntensity:.9,side:THREE.DoubleSide}));
+ shade.position.set(x-.65,1.48,z);scene.add(shade);
+ let glow=new THREE.PointLight(0xffd9a0,.75,4.5);glow.position.set(x-.65,1.45,z);scene.add(glow);
+ let vase=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,.42,16),mat(0xc96f4a));vase.position.set(x+.55,1.05,z);scene.add(vase);
+ for(let a=0;a<6;a++){let leaf=new THREE.Mesh(new THREE.ConeGeometry(.07,.55,8),mat(0x4d7c4d));leaf.position.set(x+.55+Math.cos(a)*.1,1.45,z+Math.sin(a)*.1);leaf.rotation.z=Math.cos(a)*.45;leaf.rotation.x=Math.sin(a)*.45;scene.add(leaf);}
+ box(.45,.07,.32,0x222222,x+.05,.88,z);
+ let ball=new THREE.Mesh(new THREE.SphereGeometry(.17,20,20),mat(0xd4af37));ball.position.set(x+.05,1.08,z);scene.add(ball);
+}
+tableLamp(0,-6);tableLamp(0,0);tableLamp(0,6);
+[-5.8,5.8].forEach(x=>[-7,7].forEach(z=>{
+ let pole=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.7,10),mat(0x222222));pole.position.set(x,.85,z);scene.add(pole);
+ let bulb=new THREE.Mesh(new THREE.SphereGeometry(.22,20,20),new THREE.MeshStandardMaterial({color:0xfff3d6,emissive:0xffc978,emissiveIntensity:1.2}));bulb.position.set(x,1.82,z);scene.add(bulb);
+ let glow=new THREE.PointLight(0xffd9a0,.6,5);glow.position.set(x,1.82,z);scene.add(glow);
+}));
+
+// ONE GIRL
+const girl=new THREE.Group();
+function part(geo,c,x,y,z){let m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.castShadow=true;girl.add(m);return m;}
+part(new THREE.CylinderGeometry(.24,.20,.62,20),0xffffff,0,1.42,0);
+part(new THREE.SphereGeometry(.26,24,24),0xf2c49b,0,1.96,0);
+let hairTop=part(new THREE.SphereGeometry(.285,24,24),0x1a120b,0,2.04,-.05);hairTop.scale.set(1,1.12,1);
+part(new THREE.BoxGeometry(.46,.92,.15),0x1a120b,0,1.58,-.23);
+part(new THREE.SphereGeometry(.032,10,10),0x000000,-.085,1.99,.245);
+part(new THREE.SphereGeometry(.032,10,10),0x000000,.085,1.99,.245);
+function limb(x,y,c,len,r){let p=new THREE.Group();p.position.set(x,y,0);let m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.85,len,12),mat(c));m.position.y=-len/2;m.castShadow=true;p.add(m);girl.add(p);return p;}
+let armL=limb(-.32,1.64,0xf2c49b,.66,.065),armR=limb(.32,1.64,0xf2c49b,.66,.065);
+let legL=limb(-.14,1.12,0x171717,1.02,.095),legR=limb(.14,1.12,0x171717,1.02,.095);
+[legL,legR].forEach(l=>{let s=new THREE.Mesh(new THREE.BoxGeometry(.16,.09,.30),mat(0xffffff));s.position.set(0,-1.04,.06);l.add(s);});
+girl.position.set(1.8,0,9);scene.add(girl);
+
+let yaw=0,pitch=.28,drag=false,lx=0,ly=0;
+addEventListener('touchstart',e=>{for(let t of e.changedTouches)if(t.clientX>innerWidth/2){drag=true;lx=t.clientX;ly=t.clientY;}});
+addEventListener('touchmove',e=>{for(let t of e.changedTouches)if(drag&&t.clientX>innerWidth/2){yaw-=(t.clientX-lx)*.006;pitch+=(t.clientY-ly)*.004;pitch=Math.max(.05,Math.min(.85,pitch));lx=t.clientX;ly=t.clientY;}});
+addEventListener('touchend',()=>drag=false);
+
+let joy=document.getElementById('joy'),stick=document.getElementById('stick'),mx=0,mz=0,joyOn=false;
+joy.addEventListener('touchstart',e=>{joyOn=true;e.preventDefault();},{passive:false});
+addEventListener('touchmove',e=>{if(!joyOn)return;let t=e.touches[0],r=joy.getBoundingClientRect();let dx=t.clientX-(r.left+60),dy=t.clientY-(r.top+60);let d=Math.min(40,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);dx=Math.cos(a)*d;dy=Math.sin(a)*d;stick.style.left=(35+dx)+'px';stick.style.top=(35+dy)+'px';mx=dx/40;mz=dy/40;});
+addEventListener('touchend',()=>{joyOn=false;mx=mz=0;stick.style.left='35px';stick.style.top='35px';});
+
+// MUSIC - soft piano, made in code, no file needed
+let audioCtx=null,musicOn=false,musicTimer=null,noteI=0;
+const notes=[261.63,329.63,392,523.25,392,329.63,293.66,349.23,440,587.33,440,349.23,246.94,329.63,392,493.88,392,329.63];
+function playNote(f){
+ let o=audioCtx.createOscillator(),g=audioCtx.createGain();
+ o.type='sine';o.frequency.value=f;
+ g.gain.setValueAtTime(.0001,audioCtx.currentTime);
+ g.gain.exponentialRampToValueAtTime(.18,audioCtx.currentTime+.05);
+ g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+1.4);
+ o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+1.5);
+}
+document.getElementById('musicBtn').onclick=function(){
+ if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ musicOn=!musicOn;
+ this.textContent=musicOn?'♪ Music ON':'♪ Music';
+ if(musicOn){playNote(notes[noteI++%notes.length]);musicTimer=setInterval(()=>playNote(notes[noteI++%notes.length]),650);}
+ else clearInterval(musicTimer);
+};
+
+let walk=0;
+function animate(){requestAnimationFrame(animate);
+ let moving=Math.hypot(mx,mz)>.15;
+ if(moving){
+   let angle=Math.atan2(mx,-mz)+yaw;
+   girl.position.x+=Math.sin(angle)*.075;
+   girl.position.z-=Math.cos(angle)*.075;
+   girl.rotation.y=Math.atan2(Math.sin(angle),-Math.cos(angle));
+   walk+=.24;
+   armL.rotation.x=Math.sin(walk)*.75;armR.rotation.x=-Math.sin(walk)*.75;
+   legL.rotation.x=-Math.sin(walk)*.75;legR.rotation.x=Math.sin(walk)*.75;
+   girl.position.y=Math.abs(Math.sin(walk))*.05;
+ }else{armL.rotation.x*=.8;armR.rotation.x*=.8;legL.rotation.x*=.8;legR.rotation.x*=.8;girl.position.y=0;}
+ girl.position.x=Math.max(-6,Math.min(6,girl.position.x));
+ girl.position.z=Math.max(-12,Math.min(12,girl.position.z));
+ let dist=5.2;
+ camera.position.set(girl.position.x+Math.sin(yaw)*dist,2.1+pitch*3.2,girl.position.z+Math.cos(yaw)*dist);
+ camera.lookAt(girl.position.x,1.45,girl.position.z);
+ renderer.render(scene,camera);
+}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body>
+</html><!DOCTYPE html>
+<html>
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kashish Arts Museum</title>
