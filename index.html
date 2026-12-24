@@ -5,6 +5,156 @@
 <title>Kashish Arts Museum</title>
 <style>
 body{margin:0;overflow:hidden;background:#f5f2ec;font-family:Georgia,serif;touch-action:none}
+#title{position:fixed;top:14px;left:0;right:0;text-align:center;letter-spacing:5px;font-size:18px;z-index:5;pointer-events:none;color:#222}
+#title small{display:block;font-size:10px;letter-spacing:2px;color:#999;margin-top:4px}
+#joy{position:fixed;left:22px;bottom:22px;width:130px;height:130px;border:2px solid rgba(0,0,0,.35);border-radius:50%;background:rgba(255,255,255,.6);z-index:10;touch-action:none}
+#stick{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:#222;pointer-events:none}
+#musicBtn{position:fixed;right:18px;bottom:30px;z-index:11;background:#222;color:#fff;border:0;border-radius:30px;padding:14px 18px;font-size:15px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+<div id="title">KASHISH ARTS MUSEUM<small>joystick walk • drag screen look</small></div>
+<div id="joy"><div id="stick"></div></div>
+<button id="musicBtn">♪ Music</button>
+<script>
+const PICS=["PNG%20image.png","PNG%20image%202.png","PNG%20image%203.png","PNG%20image%204.png","PNG%20image%205.png","PNG%20image%206.png","PNG%20image%207.png","PNG%20image%208.png","PNG%20image%209.png","PNG%20image%2010.png"];
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xf5f2ec);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,.85));
+function mat(c){return new THREE.MeshStandardMaterial({color:c,roughness:.85});}
+function box(w,h,d,c,x,y,z,p){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);(p||scene).add(m);return m;}
+box(14,.1,26,0xe9e2d6,0,0,0);box(3.4,.12,24,0xffffff,0,.02,0);box(14,.1,26,0xffffff,0,5.6,0);
+box(.2,5.6,26,0xfbfaf7,-7,2.8,0);box(.2,5.6,26,0xfbfaf7,7,2.8,0);
+box(14,5.6,.2,0xfbfaf7,0,2.8,-13);box(14,5.6,.2,0xfbfaf7,0,2.8,13);
+for(let z=-10;z<=10;z+=5)box(6,.06,.25,0xffe9bb,0,5.52,z);
+const loader=new THREE.TextureLoader();
+function painting(x,z,ry,i){
+ let g=new THREE.Group();g.position.set(x,2.7,z);g.rotation.y=ry;scene.add(g);
+ box(1.65,2.1,.09,0x1a1a1a,0,0,0,g);
+ let pic=new THREE.Mesh(new THREE.PlaneGeometry(1.45,1.9),new THREE.MeshBasicMaterial({map:loader.load(PICS[i])}));pic.position.z=.06;g.add(pic);
+ box(.65,.16,.04,0xffffff,0,-1.32,.06,g);box(.9,.07,.07,0x111111,0,1.35,.35,g);
+ let cone=new THREE.Mesh(new THREE.ConeGeometry(1.05,1.9,32,1,true),new THREE.MeshBasicMaterial({color:0xffedb5,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false}));
+ cone.position.set(0,.45,.55);cone.rotation.x=.35;g.add(cone);
+ let d=new THREE.Vector3(Math.sin(ry),0,Math.cos(ry));
+ let s=new THREE.SpotLight(0xffe9bb,1.1,8,.65,.6);s.position.set(x+d.x*1.2,4.35,z+d.z*1.2);s.target.position.set(x,2.6,z);scene.add(s);scene.add(s.target);
+}
+let i=0;[-9,-3,3,9].forEach(z=>{painting(-6.85,z,Math.PI/2,i++);painting(6.85,z,-Math.PI/2,i++);});
+painting(-3,-12.85,0,i++);painting(3,-12.85,0,i++);
+function tableLamp(x,z){
+ box(2.2,.12,.9,0xffffff,x,.78,z);box(2,.72,.72,0xf1ede4,x,.38,z);
+ let stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.55,10),mat(0x222222));stem.position.set(x-.65,1.12,z);scene.add(stem);
+ let shade=new THREE.Mesh(new THREE.ConeGeometry(.28,.34,24,1,true),new THREE.MeshStandardMaterial({color:0xfff3d6,emissive:0xffc978,emissiveIntensity:.9,side:THREE.DoubleSide}));shade.position.set(x-.65,1.48,z);scene.add(shade);
+ let glow=new THREE.PointLight(0xffd9a0,.8,4.5);glow.position.set(x-.65,1.45,z);scene.add(glow);
+ let vase=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,.42,16),mat(0xc96f4a));vase.position.set(x+.55,1.05,z);scene.add(vase);
+ for(let a=0;a<6;a++){let leaf=new THREE.Mesh(new THREE.ConeGeometry(.07,.55,8),mat(0x4d7c4d));leaf.position.set(x+.55+Math.cos(a)*.1,1.45,z+Math.sin(a)*.1);leaf.rotation.z=Math.cos(a)*.45;scene.add(leaf);}
+ let ball=new THREE.Mesh(new THREE.SphereGeometry(.17,20,20),mat(0xd4af37));ball.position.set(x+.05,1.08,z);scene.add(ball);
+}
+tableLamp(-3.8,-6);tableLamp(3.8,0);tableLamp(-3.8,6);
+[-5.8,5.8].forEach(x=>[-7,7].forEach(z=>{
+ let pole=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.7,10),mat(0x222222));pole.position.set(x,.85,z);scene.add(pole);
+ let bulb=new THREE.Mesh(new THREE.SphereGeometry(.22,20,20),new THREE.MeshStandardMaterial({color:0xfff3d6,emissive:0xffc978,emissiveIntensity:1.2}));bulb.position.set(x,1.82,z);scene.add(bulb);
+ let glow=new THREE.PointLight(0xffd9a0,.6,5);glow.position.set(x,1.82,z);scene.add(glow);
+}));
+
+// ===== GIRL CHARACTER - BIG, GAME STYLE =====
+const girl=new THREE.Group();
+function part(geo,c,x,y,z){let m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);girl.add(m);return m;}
+part(new THREE.CylinderGeometry(.27,.22,.70,20),0xffffff,0,1.42,0); // white top
+part(new THREE.SphereGeometry(.30,24,24),0xf2c49b,0,2.02,0); // face
+let hairTop=part(new THREE.SphereGeometry(.33,24,24),0x1a120b,0,2.12,-.07);hairTop.scale.set(1,1.1,1);
+part(new THREE.BoxGeometry(.52,1.05,.16),0x1a120b,0,1.60,-.26); // long hair back
+part(new THREE.SphereGeometry(.045,10,10),0x111111,-.11,2.05,.27); // eyes
+part(new THREE.SphereGeometry(.045,10,10),0x111111,.11,2.05,.27);
+function limb(x,y,c,len,r){let p=new THREE.Group();p.position.set(x,y,0);let m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.85,len,12),mat(c));m.position.y=-len/2;p.add(m);girl.add(p);return p;}
+let armL=limb(-.37,1.68,0xf2c49b,.72,.07),armR=limb(.37,1.68,0xf2c49b,.72,.07);
+let legL=limb(-.16,1.10,0x171717,1.05,.10),legR=limb(.16,1.10,0x171717,1.05,.10);
+[legL,legR].forEach(l=>{let s=new THREE.Mesh(new THREE.BoxGeometry(.18,.10,.34),mat(0xffffff));s.position.set(0,-1.06,.07);l.add(s);});
+girl.position.set(0,0,8.5);
+girl.rotation.y=Math.PI; // facing inside museum (-Z)
+scene.add(girl);
+
+// ===== CONTROLS: NO TILT, NO GYROSCOPE =====
+let camYaw=0; // camera behind girl, looking -Z
+let joyX=0,joyY=0;
+const joy=document.getElementById('joy'),stick=document.getElementById('stick');
+let joyId=null;
+function moveJoy(e){
+ let r=joy.getBoundingClientRect();
+ let dx=e.clientX-(r.left+65),dy=e.clientY-(r.top+65);
+ let d=Math.min(42,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);
+ dx=Math.cos(a)*d;dy=Math.sin(a)*d;
+ stick.style.left=(40+dx)+'px';stick.style.top=(40+dy)+'px';
+ joyX=dx/42;joyY=dy/42;
+}
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);moveJoy(e);e.preventDefault();e.stopPropagation();});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e);});
+function endJoy(e){if(e.pointerId===joyId){joyId=null;joyX=joyY=0;stick.style.left='40px';stick.style.top='40px';}}
+joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
+
+// drag right side to rotate camera around girl
+let dragId=null,lastX=0;
+renderer.domElement.addEventListener('pointerdown',e=>{dragId=e.pointerId;lastX=e.clientX;});
+addEventListener('pointermove',e=>{if(e.pointerId===dragId){camYaw-=(e.clientX-lastX)*.007;lastX=e.clientX;}});
+addEventListener('pointerup',e=>{if(e.pointerId===dragId)dragId=null;});
+
+// MUSIC
+let ctx=null,master=null,on=false,timer=null,ni=0;
+const notes=[261.63,329.63,392,523.25,392,329.63,293.66,349.23,440,587.33,440,349.23];
+function note(f){let o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;
+g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.55,ctx.currentTime+.04);
+g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+1.3);o.connect(g);g.connect(master);o.start();o.stop(ctx.currentTime+1.4);}
+document.getElementById('musicBtn').onclick=async function(){
+ if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=1;master.connect(ctx.destination);}
+ await ctx.resume();on=!on;this.textContent=on?'♪ Music ON':'♪ Music';
+ if(on){note(notes[ni++%notes.length]);timer=setInterval(()=>note(notes[ni++%notes.length]),600);}else clearInterval(timer);
+};
+
+let walk=0;
+function animate(){
+ requestAnimationFrame(animate);
+ let mag=Math.hypot(joyX,joyY);
+ if(mag>.15){
+   // forward = direction camera looks, right = side-by-side
+   let fx=-Math.sin(camYaw),fz=-Math.cos(camYaw);
+   let rx=Math.cos(camYaw),rz=-Math.sin(camYaw);
+   let vx=(fx*(-joyY)+rx*joyX)*.09;
+   let vz=(fz*(-joyY)+rz*joyX)*.09;
+   girl.position.x+=vx;girl.position.z+=vz;
+   girl.rotation.y=Math.atan2(vx,vz); // turn girl to walking direction
+   walk+=.28;
+   armL.rotation.x=Math.sin(walk)*.85;armR.rotation.x=-Math.sin(walk)*.85;
+   legL.rotation.x=-Math.sin(walk)*.85;legR.rotation.x=Math.sin(walk)*.85;
+   girl.position.y=Math.abs(Math.sin(walk))*.06;
+ }else{
+   armL.rotation.x*=.8;armR.rotation.x*=.8;legL.rotation.x*=.8;legR.rotation.x*=.8;girl.position.y=0;
+ }
+ girl.position.x=Math.max(-6,Math.min(6,girl.position.x));
+ girl.position.z=Math.max(-12,Math.min(12,girl.position.z));
+ // camera always behind/above girl, inside walls
+ let dist=4.5;
+ camera.position.set(
+   girl.position.x+Math.sin(camYaw)*dist,
+   3.1,
+   girl.position.z+Math.cos(camYaw)*dist
+ );
+ camera.position.x=Math.max(-6.4,Math.min(6.4,camera.position.x));
+ camera.position.z=Math.max(-12.4,Math.min(12.4,camera.position.z));
+ camera.lookAt(girl.position.x,1.5,girl.position.z);
+ renderer.render(scene,camera);
+}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body>
+</html><!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kashish Arts Museum</title>
+<style>
+body{margin:0;overflow:hidden;background:#f5f2ec;font-family:Georgia,serif;touch-action:none}
 #title{position:fixed;top:16px;left:0;right:0;text-align:center;color:#222;letter-spacing:5px;font-size:18px;z-index:5;pointer-events:none}
 #title small{display:block;letter-spacing:2px;font-size:10px;color:#999;margin-top:4px}
 #joy{position:fixed;left:24px;bottom:24px;width:120px;height:120px;border:2px solid rgba(0,0,0,.25);border-radius:50%;background:rgba(255,255,255,.5);z-index:10}
