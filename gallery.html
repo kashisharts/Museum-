@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kashish Arts Museum</title>
+<style>
+body{margin:0;overflow:hidden;background:#f5f2ec;font-family:Georgia,serif;touch-action:none}
+#title{position:fixed;top:14px;left:0;right:0;text-align:center;letter-spacing:5px;font-size:18px;z-index:5;pointer-events:none;color:#222}
+#title small{display:block;font-size:10px;letter-spacing:2px;color:#777;margin-top:4px}
+#joy{position:fixed;left:22px;bottom:22px;width:130px;height:130px;border:2px solid rgba(0,0,0,.35);border-radius:50%;background:rgba(255,255,255,.65);z-index:10;touch-action:none}
+#stick{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:#222;pointer-events:none}
+#musicBtn{position:fixed;right:18px;bottom:30px;z-index:11;background:#222;color:#fff;border:0;border-radius:30px;padding:14px 18px;font-size:15px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+<div id="title">KASHISH ARTS MUSEUM<small>joystick only - walk girl to each pic</small></div>
+<div id="joy"><div id="stick"></div></div>
+<button id="musicBtn">♪ Music</button>
+<script>
+const PICS=["PNG%20image.png","PNG%20image%202.png","PNG%20image%203.png","PNG%20image%204.png","PNG%20image%205.png","PNG%20image%206.png","PNG%20image%207.png","PNG%20image%208.png","PNG%20image%209.png","PNG%20image%2010.png"];
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xf5f2ec);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,1));
+function basic(c){return new THREE.MeshBasicMaterial({color:c});}
+function mat(c){return new THREE.MeshStandardMaterial({color:c,roughness:.8});}
+function box(w,h,d,c,x,y,z,p,b){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),b?basic(c):mat(c));m.position.set(x,y,z);(p||scene).add(m);return m;}
+box(14,.1,26,0xe9e2d6,0,0,0,null,1);box(3.4,.12,24,0xffffff,0,.02,0,null,1);
+box(14,.1,26,0xffffff,0,5.6,0,null,1);
+box(.2,5.6,26,0xfbfaf7,-7,2.8,0,null,1);box(.2,5.6,26,0xfbfaf7,7,2.8,0,null,1);
+box(14,5.6,.2,0xfbfaf7,0,2.8,-13,null,1);box(14,5.6,.2,0xfbfaf7,0,2.8,13,null,1);
+for(let z=-10;z<=10;z+=5)box(6,.06,.25,0xffe9bb,0,5.52,z,null,1);
+const loader=new THREE.TextureLoader();const maxAniso=renderer.capabilities.getMaxAnisotropy();
+function painting(x,z,ry,i){
+ let g=new THREE.Group();g.position.set(x,2.65,z);g.rotation.y=ry;scene.add(g);
+ box(1.95,2.45,.09,0x1a1a1a,0,0,0,g,1);
+ let tex=loader.load(PICS[i]);tex.anisotropy=maxAniso;tex.encoding=THREE.sRGBEncoding;
+ let pic=new THREE.Mesh(new THREE.PlaneGeometry(1.78,2.28),new THREE.MeshBasicMaterial({map:tex}));
+ pic.position.z=.07;g.add(pic);
+ box(.7,.16,.04,0xffffff,0,-1.48,.06,g,1);box(1,.07,.07,0x111111,0,1.52,.35,g,1);
+}
+let i=0;[-9,-3,3,9].forEach(z=>{painting(-6.85,z,Math.PI/2,i++);painting(6.85,z,-Math.PI/2,i++);});
+painting(-3,-12.85,0,i++);painting(3,-12.85,0,i++);
+function tableLamp(x,z){
+ box(2.2,.12,.9,0xffffff,x,.78,z);box(2,.72,.72,0xf1ede4,x,.38,z);
+ let stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.55,10),mat(0x222222));stem.position.set(x-.65,1.12,z);scene.add(stem);
+ let shade=new THREE.Mesh(new THREE.ConeGeometry(.28,.34,24,1,true),basic(0xfff3d6));shade.position.set(x-.65,1.48,z);scene.add(shade);
+ let vase=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,.42,16),mat(0xc96f4a));vase.position.set(x+.55,1.05,z);scene.add(vase);
+ for(let a=0;a<6;a++){let leaf=new THREE.Mesh(new THREE.ConeGeometry(.07,.55,8),mat(0x4d7c4d));leaf.position.set(x+.55+Math.cos(a)*.1,1.45,z+Math.sin(a)*.1);leaf.rotation.z=Math.cos(a)*.45;scene.add(leaf);}
+ let ball=new THREE.Mesh(new THREE.SphereGeometry(.17,20,20),mat(0xd4af37));ball.position.set(x+.05,1.08,z);scene.add(ball);
+}
+tableLamp(-3.8,-6);tableLamp(3.8,0);tableLamp(-3.8,6);
+[-5.8,5.8].forEach(x=>[-7,7].forEach(z=>{
+ let pole=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.7,10),mat(0x222222));pole.position.set(x,.85,z);scene.add(pole);
+ let bulb=new THREE.Mesh(new THREE.SphereGeometry(.22,20,20),basic(0xffe9bb));bulb.position.set(x,1.82,z);scene.add(bulb);
+}));
+
+// ===== NICE SLIM GIRL =====
+const girl=new THREE.Group();
+function part(geo,c,x,y,z){let m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);girl.add(m);return m;}
+// legs skin, slim
+function limb(x,y,c,len,r){let p=new THREE.Group();p.position.set(x,y,0);let m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.8,len,12),mat(c));m.position.y=-len/2;p.add(m);girl.add(p);return p;}
+let legL=limb(-.11,.92,0xf2c49b,.88,.065),legR=limb(.11,.92,0xf2c49b,.88,.065);
+[legL,legR].forEach(l=>{let s=new THREE.Mesh(new THREE.BoxGeometry(.13,.07,.26),mat(0x222222));s.position.set(0,-.90,.05);l.add(s);});
+// pink dress - cone skirt + slim top
+let skirt=part(new THREE.CylinderGeometry(.17,.42,.62,24),0xe88ca0,0,1.12,0);
+part(new THREE.CylinderGeometry(.16,.19,.48,20),0xf2a7bb,0,1.58,0);
+part(new THREE.TorusGeometry(.19,.035,10,24),0xffffff,0,1.36,0).rotation.x=Math.PI/2; // waist belt
+// arms slim
+let armL=limb(-.23,1.76,0xf2c49b,.58,.05),armR=limb(.23,1.76,0xf2c49b,.58,.05);
+armL.rotation.z=.18;armR.rotation.z=-.18;
+// neck + face smaller
+part(new THREE.CylinderGeometry(.06,.07,.16,12),0xf2c49b,0,1.88,0);
+let face=part(new THREE.SphereGeometry(.21,24,24),0xf6cfa8,0,2.08,0);face.scale.set(.92,1.05,.95);
+// hair - top + long back, side strands
+let hair=part(new THREE.SphereGeometry(.235,24,24),0x2a1a12,0,2.16,-.05);hair.scale.set(.98,1.08,1);
+let hairBack=part(new THREE.BoxGeometry(.34,.85,.12),0x2a1a12,0,1.72,-.18);hairBack.rotation.x=.06;
+part(new THREE.BoxGeometry(.09,.55,.09),0x2a1a12,-.20,1.82,.02);
+part(new THREE.BoxGeometry(.09,.55,.09),0x2a1a12,.20,1.82,.02);
+// eyes, blush, lips
+part(new THREE.SphereGeometry(.028,10,10),0x111111,-.075,2.10,.19);
+part(new THREE.SphereGeometry(.028,10,10),0x111111,.075,2.10,.19);
+let b1=part(new THREE.SphereGeometry(.045,10,10),0xf4a6b8,-.12,2.01,.17);b1.scale.z=.4;
+let b2=part(new THREE.SphereGeometry(.045,10,10),0xf4a6b8,.12,2.01,.17);b2.scale.z=.4;
+let lips=part(new THREE.SphereGeometry(.035,10,10),0xd96a7f,0,1.98,.20);lips.scale.set(1.4,.6,.5);
+// hair bow
+part(new THREE.SphereGeometry(.07,12,12),0xe88ca0,.16,2.32,0);
+part(new THREE.SphereGeometry(.07,12,12),0xe88ca0,.28,2.32,0);
+girl.scale.set(.92,.92,.92);
+girl.position.set(0,0,7);girl.rotation.y=Math.PI;scene.add(girl);
+
+let joyX=0,joyY=0,joyId=null;
+const joy=document.getElementById('joy'),stick=document.getElementById('stick');
+function moveJoy(e){let r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+65),dy=e.clientY-(r.top+65);
+let d=Math.min(42,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);dx=Math.cos(a)*d;dy=Math.sin(a)*d;
+stick.style.left=(40+dx)+'px';stick.style.top=(40+dy)+'px';joyX=dx/42;joyY=dy/42;}
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);moveJoy(e);e.preventDefault();});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e);});
+function endJoy(e){if(e.pointerId===joyId){joyId=null;joyX=joyY=0;stick.style.left='40px';stick.style.top='40px';}}
+joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
+let ctx=null,master=null,on=false,timer=null,ni=0;
+const notes=[261.63,329.63,392,523.25,392,329.63,293.66,349.23,440,587.33,440,349.23];
+function note(f){let o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;
+g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.55,ctx.currentTime+.04);
+g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+1.3);o.connect(g);g.connect(master);o.start();o.stop(ctx.currentTime+1.4);}
+document.getElementById('musicBtn').onclick=async function(){
+ if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=1;master.connect(ctx.destination);}
+ await ctx.resume();on=!on;this.textContent=on?'♪ Music ON':'♪ Music';
+ if(on){note(notes[ni++%notes.length]);timer=setInterval(()=>note(notes[ni++%notes.length]),600);}else clearInterval(timer);
+};
+let walk=0;
+function animate(){requestAnimationFrame(animate);
+ if(Math.hypot(joyX,joyY)>.15){
+  let vx=joyX*.09,vz=joyY*.09;
+  girl.position.x+=vx;girl.position.z+=vz;
+  girl.rotation.y=Math.atan2(vx,vz);walk+=.3;
+  armL.rotation.x=Math.sin(walk)*.7;armR.rotation.x=-Math.sin(walk)*.7;
+  legL.rotation.x=-Math.sin(walk)*.75;legR.rotation.x=Math.sin(walk)*.75;
+  girl.position.y=Math.abs(Math.sin(walk))*.05;
+ }else{armL.rotation.x*=.8;armR.rotation.x*=.8;legL.rotation.x*=.8;legR.rotation.x*=.8;girl.position.y=0;}
+ girl.position.x=Math.max(-5.9,Math.min(5.9,girl.position.x));
+ girl.position.z=Math.max(-11.6,Math.min(11,girl.position.z));
+ camera.position.set(girl.position.x*.55,3.2,girl.position.z+5);
+ if(camera.position.z>12.4)camera.position.z=12.4;
+ camera.lookAt(girl.position.x,1.3,girl.position.z-1);
+ renderer.render(scene,camera);
+}
+animate();
+</script>
+</body>
+</html>
